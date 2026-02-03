@@ -1,4 +1,6 @@
-// Recipe data
+// ============================================
+// RECIPE DATA (Part 1)
+// ============================================
 const recipes = [
     {
         id: 1,
@@ -66,10 +68,54 @@ const recipes = [
     }
 ];
 
-// DOM selection
-const recipeContainer = document.querySelector('#recipe-container');
+// ============================================
+// STATE MANAGEMENT (Part 2)
+// ============================================
+let currentFilter = 'all';
+let currentSort = 'none';
 
-// Create recipe card
+// ============================================
+// DOM REFERENCES
+// ============================================
+const recipeContainer = document.querySelector('#recipe-container');
+const filterButtons = document.querySelectorAll('.filter-btn');
+const sortButtons = document.querySelectorAll('.sort-btn');
+
+// ============================================
+// PURE FILTER FUNCTIONS
+// ============================================
+const applyFilter = (recipes, filterType) => {
+    switch (filterType) {
+        case 'easy':
+        case 'medium':
+        case 'hard':
+            return recipes.filter(r => r.difficulty === filterType);
+        case 'quick':
+            return recipes.filter(r => r.time < 30);
+        default:
+            return recipes;
+    }
+};
+
+// ============================================
+// PURE SORT FUNCTIONS
+// ============================================
+const applySort = (recipes, sortType) => {
+    const copy = [...recipes];
+
+    switch (sortType) {
+        case 'name':
+            return copy.sort((a, b) => a.title.localeCompare(b.title));
+        case 'time':
+            return copy.sort((a, b) => a.time - b.time);
+        default:
+            return copy;
+    }
+};
+
+// ============================================
+// RENDER FUNCTIONS (Part 1)
+// ============================================
 const createRecipeCard = (recipe) => {
     return `
         <div class="recipe-card" data-id="${recipe.id}">
@@ -85,11 +131,59 @@ const createRecipeCard = (recipe) => {
     `;
 };
 
-// Render recipes
 const renderRecipes = (recipesToRender) => {
-    const html = recipesToRender.map(createRecipeCard).join('');
-    recipeContainer.innerHTML = html;
+    recipeContainer.innerHTML = recipesToRender
+        .map(createRecipeCard)
+        .join('');
 };
 
-// Initialize app
-renderRecipes(recipes);
+// ============================================
+// MAIN UPDATE FUNCTION
+// ============================================
+const updateDisplay = () => {
+    let result = applyFilter(recipes, currentFilter);
+    result = applySort(result, currentSort);
+    renderRecipes(result);
+
+    console.log(
+        `Displaying ${result.length} recipes (Filter: ${currentFilter}, Sort: ${currentSort})`
+    );
+};
+
+// ============================================
+// UI HELPERS
+// ============================================
+const updateActiveButtons = () => {
+    filterButtons.forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.filter === currentFilter)
+    );
+
+    sortButtons.forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.sort === currentSort)
+    );
+};
+
+// ============================================
+// EVENT LISTENERS
+// ============================================
+filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        updateActiveButtons();
+        updateDisplay();
+    });
+});
+
+sortButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentSort = btn.dataset.sort;
+        updateActiveButtons();
+        updateDisplay();
+    });
+});
+
+// ============================================
+// INITIALIZATION
+// ============================================
+updateDisplay();
+
